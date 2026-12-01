@@ -2,16 +2,49 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, inital-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0070bb" />
+    <link rel="icon" href="/assets/logo/crest.svg" type="image/svg+xml" />
+    <link rel="preload" href="/assets/fonts/Dosis-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="/src/brand.css" />
     <title>Think different Academy</title>
-    <link rel="stylesheet" href="./src/index.css" />
   </head>
-  <body>
-    <h1>Think different Academy</h1>
-    <p id="health">Status: …</p>
-    <h2>Made by</h2>
-    <h2 id="team-name">…</h2>
-    <p id="team-members">…</p>
-    <script type="module" src="./src/App.js"></script>
+  <body data-page="home">
+    <header id="site-header" class="site-header site-header--on-blue"></header>
+    <main>
+      <section class="hero">
+        <div class="container">
+          <h1 class="visually-hidden">Think different Academy</h1>
+          <img class="hero__logo" src="/assets/logo/logo-white.svg" alt="Think different Academy" />
+          <p>Learning doesn't have to mean endless reading. Find your way around the Academy campus — every stop, at a glance.</p>
+          <div class="hero__actions">
+            <a class="btn btn--accent" href="/stops/">Browse stops</a>
+            <a class="btn btn--ghost" href="#about">About us</a>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="about">
+        <div class="container">
+          <span class="eyebrow eyebrow--blue">Who we are</span>
+          <h2 class="section__title">Think different Academy</h2>
+          <div class="about">
+            <article class="about__card">
+              <h3>Critical &amp; creative</h3>
+              <p>Think different Academy is a non-profit organization with a focus on developing critical and creative thinking among students and the general public.</p>
+            </article>
+            <article class="about__card">
+              <h3>Learning, reimagined</h3>
+              <p>We are currently developing an educational platform that aims to show that learning doesn't have to mean endless reading of academic texts. Instead, it can be engaging, interactive, and fully online.</p>
+            </article>
+            <article class="about__card">
+              <h3>Tools for lecturers</h3>
+              <p>Our goal is also to make online teaching easier and more enjoyable for lecturers by providing them with tools which can help them pass on their knowledge and expertise more effectively and with greater impact.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer id="site-footer" class="site-footer"></footer>
+    <script type="module" src="/src/layout.js"></script>
   </body>
 </html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0070bb" />
+    <link rel="icon" href="/assets/logo/crest.svg" type="image/svg+xml" />
+    <link rel="preload" href="/assets/fonts/Dosis-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="/src/brand.css" />
+    <title>Stop · Think different Academy</title>
+  </head>
+  <body data-page="stops">
+    <header id="site-header" class="site-header site-header--on-blue"></header>
+    <main>
+      <section class="page-hero">
+        <div class="container">
+          <a class="back-link" href="/stops/">&larr; All stops</a>
+          <span class="eyebrow eyebrow--block">Stop</span>
+          <h1 id="stop-name">Loading…</h1>
+        </div>
+      </section>
+      <section class="section">
+        <div class="container" id="stop" aria-live="polite"></div>
+      </section>
+    </main>
+    <footer id="site-footer" class="site-footer"></footer>
+    <script type="module" src="/src/layout.js"></script>
+    <script type="module" src="/src/stop-detail.js"></script>
+  </body>
+</html>

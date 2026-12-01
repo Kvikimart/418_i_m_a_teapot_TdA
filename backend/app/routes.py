@@ -9,6 +9,8 @@ team_bp = Blueprint("team", __name__)
 stops_bp = Blueprint("stops", __name__)
 
 REQUIRED_BOOL_FIELDS = ("wheelchair_accessible", "has_shelter", "has_ticket_machine")
+NAME_MAX_LENGTH = 255
+IMAGE_URL_MAX_LENGTH = 255
 
 
 def parse_stop_input(data):
@@ -19,8 +21,8 @@ def parse_stop_input(data):
     name = data.get("name")
     if not isinstance(name, str) or not name.strip():
         return None, "'name' is required and must be a non-empty string"
-    if len(name) > 128:
-        return None, "'name' must be at most 128 characters"
+    if len(name) > NAME_MAX_LENGTH:
+        return None, f"'name' must be at most {NAME_MAX_LENGTH} characters"
 
     fields = {"name": name}
     for key in REQUIRED_BOOL_FIELDS:
@@ -31,8 +33,8 @@ def parse_stop_input(data):
     image_url = data.get("image_url")
     if image_url is not None and not isinstance(image_url, str):
         return None, "'image_url' must be a string or null"
-    if image_url is not None and len(image_url) > 255:
-        return None, "'image_url' must be at most 255 characters"
+    if image_url is not None and len(image_url) > IMAGE_URL_MAX_LENGTH:
+        return None, f"'image_url' must be at most {IMAGE_URL_MAX_LENGTH} characters"
     fields["image_url"] = image_url or None
 
     return fields, None

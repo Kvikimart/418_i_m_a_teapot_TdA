@@ -1,4 +1,7 @@
 {
+  "rewrites": [
+    { "source": "/stops/:id", "destination": "/stops/detail.html" }
+  ],
   "headers": [
     {
       "source": "**/*.@(html|js|css)",

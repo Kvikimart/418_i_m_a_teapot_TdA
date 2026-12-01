@@ -18,8 +18,9 @@ else:
     raise SystemExit(f'Database not reachable at {host}:{port}')
 "
 
+# Creates/updates the schema and, on a fresh database, seeds the default
+# stops from data/stops.csv (migration c3a1f0e2b9d4).
 flask db upgrade
-flask import_stops
 flask seed
 
 exec python run.py

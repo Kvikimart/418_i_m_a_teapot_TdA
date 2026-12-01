@@ -1,4 +1,5 @@
-from flask import Flask
+from flask import Flask, jsonify, request
+from werkzeug.exceptions import HTTPException
 from flask.cli import with_appcontext
 from flask_cors import CORS
 
@@ -20,6 +21,12 @@ def create_app():
     app.register_blueprint(team_bp, url_prefix="/api/v1")
     app.register_blueprint(stops_bp, url_prefix="/api/v1")
 
+    @app.errorhandler(HTTPException)
+    def api_error(error: HTTPException):
+        # Keep API errors (unknown route, wrong method, ...) as JSON, not HTML.
+        if request.path.startswith("/api/"):
+            return jsonify({"error": error.description}), error.code
+        return error
 
     @app.cli.command("seed")
     def seed():

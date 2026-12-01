@@ -11,7 +11,8 @@ class Config:
     CORS_ORIGINS: list[str] = os.getenv(
         "CORS_ORIGINS", "http://localhost:3001"
     ).split(",")
-    SQLALCHEMY_DATABASE_URI: str = (
+    # DATABASE_URL lets tests/local runs point at another DB (e.g. sqlite).
+    SQLALCHEMY_DATABASE_URI: str = os.getenv("DATABASE_URL") or (
         f"mysql+pymysql://{FLASK_DB_USER}:{quote_plus(FLASK_DB_PASSWORD)}"
         f"@{FLASK_DB_HOST}:{FLASK_DB_PORT}/{FLASK_DB_NAME}"
     )
