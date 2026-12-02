@@ -7,44 +7,59 @@
     <link rel="icon" href="/assets/logo/crest.svg" type="image/svg+xml" />
     <link rel="preload" href="/assets/fonts/Dosis-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="stylesheet" href="/src/brand.css" />
+    <!-- lets CSS hide scroll-reveal content before first paint; without JS everything stays visible -->
+    <script>document.documentElement.classList.add("js");</script>
     <title>Think different Academy</title>
   </head>
   <body data-page="home">
     <header id="site-header" class="site-header site-header--on-blue"></header>
     <main>
-      <section class="hero">
-        <div class="container">
-          <h1 class="visually-hidden">Think different Academy</h1>
-          <img class="hero__logo" src="/assets/logo/logo-white.svg" alt="Think different Academy" />
-          <p>Learning doesn't have to mean endless reading. Find your way around the Academy campus — every stop, at a glance.</p>
-          <div class="hero__actions">
-            <a class="btn btn--accent" href="/stops/">Browse stops</a>
-            <a class="btn btn--ghost" href="#about">About us</a>
-          </div>
+      <section class="intro" aria-label="Welcome">
+        <div class="intro__crest-wrap" id="intro-crest">
+          <img class="intro__crest" src="/assets/logo/crest-white.svg" alt="Think different Academy crest with our mascot Tada" />
         </div>
+        <a class="scroll-cue" href="#identity" aria-label="Scroll down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l6 6 6-6"/><path d="M6 12l6 6 6-6"/></svg></a>
       </section>
-      <section class="section" id="about">
-        <div class="container">
-          <span class="eyebrow eyebrow--blue">Who we are</span>
-          <h2 class="section__title">Think different Academy</h2>
-          <div class="about">
-            <article class="about__card">
-              <h3>Critical &amp; creative</h3>
-              <p>Think different Academy is a non-profit organization with a focus on developing critical and creative thinking among students and the general public.</p>
-            </article>
-            <article class="about__card">
-              <h3>Learning, reimagined</h3>
-              <p>We are currently developing an educational platform that aims to show that learning doesn't have to mean endless reading of academic texts. Instead, it can be engaging, interactive, and fully online.</p>
-            </article>
-            <article class="about__card">
-              <h3>Tools for lecturers</h3>
-              <p>Our goal is also to make online teaching easier and more enjoyable for lecturers by providing them with tools which can help them pass on their knowledge and expertise more effectively and with greater impact.</p>
-            </article>
-          </div>
+
+      <section class="intro" id="identity">
+        <h1 class="visually-hidden">Think different Academy</h1>
+        <img class="intro__logo reveal reveal--zoom" src="/assets/logo/logo-stacked-white.svg" alt="Think different Academy" />
+        <p class="intro__tagline reveal reveal--d1">Learning doesn't have to mean endless reading. Find your way around the Academy campus — every stop, at a glance.</p>
+        <div class="hero__actions reveal reveal--d2">
+          <a class="btn btn--accent" href="/stops/">Browse stops</a>
+          <a class="btn btn--ghost" href="#story-1">Our story</a>
         </div>
+        <a class="scroll-cue" href="#story-1" aria-label="Scroll down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l6 6 6-6"/><path d="M6 12l6 6 6-6"/></svg></a>
+      </section>
+
+      <section class="story" id="story-1">
+        <article class="story__block reveal reveal--left reveal--d1">
+          <span class="story__num" aria-hidden="true">1</span>
+          <h2>Critical &amp; creative</h2>
+          <p>Think different Academy is a non-profit organization with a focus on developing critical and creative thinking among students and the general public.</p>
+        </article>
+        <a class="scroll-cue scroll-cue--blue" href="#story-2" aria-label="Scroll down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l6 6 6-6"/><path d="M6 12l6 6 6-6"/></svg></a>
+      </section>
+
+      <section class="story" id="story-2">
+        <article class="story__block reveal reveal--right reveal--d1">
+          <span class="story__num" aria-hidden="true">2</span>
+          <h2>Learning, reimagined</h2>
+          <p>We are currently developing an educational platform that aims to show that learning doesn't have to mean endless reading of academic texts. Instead, it can be engaging, interactive, and fully online.</p>
+        </article>
+        <a class="scroll-cue scroll-cue--blue" href="#story-3" aria-label="Scroll down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l6 6 6-6"/><path d="M6 12l6 6 6-6"/></svg></a>
+      </section>
+
+      <section class="story" id="story-3">
+        <article class="story__block reveal reveal--left reveal--d1">
+          <span class="story__num" aria-hidden="true">3</span>
+          <h2>Tools for lecturers</h2>
+          <p>Our goal is also to make online teaching easier and more enjoyable for lecturers by providing them with tools which can help them pass on their knowledge and expertise more effectively and with greater impact.</p>
+        </article>
       </section>
     </main>
     <footer id="site-footer" class="site-footer"></footer>
     <script type="module" src="/src/layout.js"></script>
+    <script type="module" src="/src/home.js"></script>
   </body>
 </html>

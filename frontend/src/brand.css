@@ -601,24 +601,58 @@ h3 {
   color: var(--tda-blue-deep);
 }
 
-/* ---------- Home ---------- */
+/* ---------- Home (long scrolling page, from the template) ---------- */
 
-.hero {
+.intro {
+  position: relative;
+  min-height: calc(100svh - 72px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--s-5);
+  padding: var(--s-7) var(--s-4) var(--s-8);
   background: var(--tda-blue);
   color: var(--tda-white);
-  text-align: center;
-  padding: var(--s-7) 0 var(--s-8);
+  overflow: hidden;
 }
 
-.hero__logo {
-  width: min(340px, 80%);
-  margin: 0 auto var(--s-5);
+.intro + .intro {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-.hero p {
-  font-size: 1.25rem;
-  max-width: 48ch;
-  margin: 0 auto var(--s-5);
+/* 1 — big crest */
+.intro__crest-wrap {
+  position: relative;
+  /* scroll-linked: --p goes 0 → 1 while the first screen scrolls away */
+  transform: scale(calc(1 - var(--p, 0) * 0.25));
+  opacity: calc(1 - var(--p, 0) * 1.2);
+}
+
+.intro__crest-wrap::before {
+  /* soft green glow behind Tada's light bulb */
+  content: "";
+  position: absolute;
+  inset: -30%;
+  background: radial-gradient(circle, rgba(145, 245, 173, 0.35), transparent 60%);
+  animation: glow 3.2s ease-in-out infinite;
+}
+
+.intro__crest {
+  position: relative;
+  width: clamp(160px, 28vw, 260px);
+  animation: crest-in 1s cubic-bezier(0.2, 0.9, 0.3, 1.3) both, float 6s ease-in-out 1s infinite;
+}
+
+/* 2 — logo + tagline */
+.intro__logo {
+  width: clamp(240px, 40vw, 420px);
+}
+
+.intro__tagline {
+  font-size: clamp(1.125rem, 2vw, 1.375rem);
+  max-width: 46ch;
 }
 
 .hero__actions {
@@ -628,38 +662,179 @@ h3 {
   gap: var(--s-3);
 }
 
-.hero .btn--ghost {
+.intro .btn--ghost {
   color: var(--tda-white);
 }
 
-.hero .btn--ghost:hover {
+.intro .btn--ghost:hover {
   background: var(--tda-blue-deep);
 }
 
-.about {
+/* bouncing "scroll down" chevrons */
+.scroll-cue {
+  position: absolute;
+  bottom: var(--s-4);
+  left: 50%;
+  translate: -50% 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: var(--s-4);
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: var(--tda-white);
+  border-radius: 50%;
+  animation: bounce 2s ease-in-out infinite;
 }
 
-.about__card {
+.scroll-cue:hover {
+  background: var(--tda-blue-deep);
+}
+
+.scroll-cue svg {
+  width: 28px;
+  height: 28px;
+}
+
+.scroll-cue--blue {
+  color: var(--tda-blue);
+}
+
+.scroll-cue--blue:hover {
+  background: var(--surface-soft);
+}
+
+/* 3 — story sections: crest + blue text block */
+.story {
+  position: relative;
+  min-height: 85svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-5);
+  padding: var(--s-7) var(--s-4) var(--s-8);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.story:last-child {
+  padding-bottom: var(--s-7);
+}
+
+.story__block {
+  position: relative;
+  width: min(760px, 100%);
+  padding: var(--s-6) var(--s-5);
+  border-radius: var(--radius);
   background: var(--tda-blue);
   color: var(--tda-white);
-  border-radius: var(--radius);
-  padding: var(--s-5) var(--s-4);
+  text-align: center;
+  box-shadow: var(--shadow-hover);
 }
 
-.about__card:nth-child(2) {
+.story:nth-of-type(4) .story__block {
   background: var(--tda-blue-deep);
 }
 
-.about__card:nth-child(3) {
+.story:nth-of-type(5) .story__block {
   background: var(--tda-sky);
 }
 
-.about__card h3 {
-  margin-bottom: var(--s-2);
+.story__num {
+  position: absolute;
+  top: calc(var(--s-5) * -1);
+  left: 50%;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--tda-green);
+  color: var(--tda-ink);
+  font-size: 1.5rem;
+  font-weight: 800;
+  box-shadow: var(--shadow);
+}
+
+.story__block h2 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
   color: var(--tda-green);
+  margin: var(--s-3) 0 var(--s-3);
+}
+
+.story__block p {
+  font-size: clamp(1.125rem, 2vw, 1.3125rem);
+  line-height: 1.6;
+}
+
+/* Scroll reveal — only hidden when JS is running (html.js), so no-JS still shows everything */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.js .reveal--left {
+  transform: translateX(-80px);
+}
+
+.js .reveal--right {
+  transform: translateX(80px);
+}
+
+.js .reveal--zoom {
+  transform: scale(0.6) rotate(-12deg);
+}
+
+.js .reveal--d1 {
+  transition-delay: 0.15s;
+}
+
+.js .reveal--d2 {
+  transition-delay: 0.3s;
+}
+
+.js .reveal--d3 {
+  transition-delay: 0.45s;
+}
+
+.js .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes crest-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-20deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes glow {
+  50% {
+    opacity: 0.4;
+    transform: scale(0.85);
+  }
+}
+
+@keyframes bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(10px);
+  }
 }
 
 /* ---------- Footer (teal, from the template) ---------- */
