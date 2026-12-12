@@ -21,7 +21,7 @@ class Stops(db.Model):
     has_display: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
     def to_dict(self) -> dict[str, Any]:
-        """Public API shape — exactly the `Stop` schema from stops-happy-path.yaml."""
+        """Public API shape — exactly the `Stop` schema from docs/stops-api.yaml."""
         return {
             "id": self.id,
             "name": self.name,
