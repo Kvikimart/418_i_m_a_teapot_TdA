@@ -20,7 +20,37 @@
         </div>
       </section>
       <section class="section">
-        <div class="container" id="stops" aria-live="polite"></div>
+        <div class="container">
+          <form class="stop-search" id="stop-search">
+            <div class="stop-search__name">
+              <label for="stop-name-search">Search by stop name</label>
+              <input
+                id="stop-name-search"
+                name="name"
+                type="search"
+                autocomplete="off"
+                placeholder="Type a stop name"
+              />
+            </div>
+            <fieldset class="stop-search__filters">
+              <legend>Filter by property</legend>
+              <label>
+                <input type="checkbox" name="property" value="wheelchair_accessible" />
+                Wheelchair accessible
+              </label>
+              <label>
+                <input type="checkbox" name="property" value="has_shelter" />
+                Shelter
+              </label>
+              <label>
+                <input type="checkbox" name="property" value="has_ticket_machine" />
+                Ticket machine
+              </label>
+            </fieldset>
+            <button class="btn btn--ghost" id="clear-stop-search" type="button">Clear search</button>
+          </form>
+          <div id="stops" aria-live="polite"></div>
+        </div>
       </section>
     </main>
     <footer id="site-footer" class="site-footer"></footer>

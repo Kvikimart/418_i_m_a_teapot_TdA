@@ -1,5 +1,5 @@
 from flask import Blueprint, jsonify, request
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 
 from .extensions import db
 from .models import Team, Stops
@@ -9,8 +9,15 @@ team_bp = Blueprint("team", __name__)
 stops_bp = Blueprint("stops", __name__)
 
 REQUIRED_BOOL_FIELDS = ("wheelchair_accessible", "has_shelter", "has_ticket_machine")
+SEARCHABLE_PROPERTIES = {
+    "wheelchair_accessible": Stops.wheelchair_accessible,
+    "has_shelter": Stops.has_shelter,
+    "has_ticket_machine": Stops.has_ticket_machine,
+}
 NAME_MAX_LENGTH = 255
 IMAGE_URL_MAX_LENGTH = 255
+DEFAULT_SEARCH_LIMIT = 24
+MAX_SEARCH_LIMIT = 100
 
 
 def parse_stop_input(data):
@@ -51,6 +58,54 @@ def stop_or_404(stop_id):
 def get_stops():
     stops = db.session.execute(select(Stops).order_by(Stops.id)).scalars().all()
     return jsonify([stop.to_dict() for stop in stops]), 200
+
+
+@stops_bp.get("/stops/search")
+def search_stops():
+    name = request.args.get("name", "").strip()
+    properties = list(dict.fromkeys(request.args.getlist("property")))
+    unknown_properties = sorted(set(properties) - SEARCHABLE_PROPERTIES.keys())
+    if unknown_properties:
+        return jsonify({"error": f"Unsupported properties: {', '.join(unknown_properties)}"}), 400
+
+    try:
+        limit = int(request.args.get("limit", DEFAULT_SEARCH_LIMIT))
+        offset = int(request.args.get("offset", 0))
+    except ValueError:
+        return jsonify({"error": "'limit' and 'offset' must be integers"}), 400
+    if not 1 <= limit <= MAX_SEARCH_LIMIT:
+        return jsonify({"error": f"'limit' must be between 1 and {MAX_SEARCH_LIMIT}"}), 400
+    if offset < 0:
+        return jsonify({"error": "'offset' must be non-negative"}), 400
+
+    criteria = []
+    if name:
+        escaped_name = name.replace("/", "//").replace("%", "/%").replace("_", "/_")
+        criteria.append(Stops.name.ilike(f"%{escaped_name}%", escape="/"))
+    if properties:
+        property_filter = or_(
+            *(SEARCHABLE_PROPERTIES[property_name].is_(True) for property_name in properties)
+        )
+        criteria.append(property_filter)
+
+    total = db.session.scalar(
+        select(func.count()).select_from(Stops).where(*criteria)
+    ) or 0
+    stops = db.session.execute(
+        select(Stops)
+        .where(*criteria)
+        .order_by(Stops.id)
+        .limit(limit)
+        .offset(offset)
+    ).scalars().all()
+    return jsonify(
+        {
+            "items": [stop.to_dict() for stop in stops],
+            "total": total,
+            "limit": limit,
+            "offset": offset,
+        }
+    ), 200
 
 
 @stops_bp.post("/stops")

@@ -48,6 +48,60 @@ paths:
               schema:
                 $ref: "#/components/schemas/Stop"
 
+  /stops/search:
+    get:
+      tags:
+        - Stops
+      summary: Search stops by name and properties
+      operationId: searchStops
+      description: >
+        Name matches are case-insensitive partial matches. Repeated property
+        parameters are combined with OR; when both name and properties are
+        provided, the name condition and property condition are combined with AND.
+      parameters:
+        - name: name
+          in: query
+          description: Case-insensitive partial stop name
+          schema:
+            type: string
+        - name: property
+          in: query
+          description: Require at least one selected property to be true
+          style: form
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+              enum:
+                - wheelchair_accessible
+                - has_shelter
+                - has_ticket_machine
+        - name: limit
+          in: query
+          description: Maximum number of results to return
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 24
+        - name: offset
+          in: query
+          description: Number of matching results to skip
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        "200":
+          description: Matching stops and pagination details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StopSearchResults"
+        "400":
+          description: Invalid search or pagination parameters
+
   /stops/{id}:
     parameters:
       - $ref: "#/components/parameters/StopId"
@@ -171,3 +225,25 @@ components:
         has_ticket_machine:
           type: boolean
           example: false
+
+    StopSearchResults:
+      type: object
+      required:
+        - items
+        - total
+        - limit
+        - offset
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Stop"
+        total:
+          type: integer
+          example: 15
+        limit:
+          type: integer
+          example: 24
+        offset:
+          type: integer
+          example: 0

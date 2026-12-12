@@ -347,6 +347,75 @@ h3 {
   color: var(--tda-ink);
 }
 
+/* ---------- Stop search (/stops) ---------- */
+
+.stop-search {
+  display: grid;
+  gap: var(--s-4);
+  margin-bottom: var(--s-5);
+  padding: var(--s-4);
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+}
+
+.stop-search__name {
+  display: grid;
+  gap: var(--s-2);
+  max-width: 520px;
+}
+
+.stop-search__name label,
+.stop-search__filters legend {
+  font-weight: 700;
+}
+
+.stop-search__name input {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.stop-search__name input:focus-visible {
+  outline-color: var(--tda-blue);
+}
+
+.stop-search__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4);
+  border: 0;
+}
+
+.stop-search__filters legend {
+  margin-bottom: var(--s-2);
+}
+
+.stop-search__filters label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  cursor: pointer;
+}
+
+.stop-search__filters input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--tda-blue);
+}
+
+.stop-search > .btn {
+  justify-self: start;
+}
+
+.stop-search__more {
+  margin-top: var(--s-4);
+}
+
 /* ---------- Stop cards (/stops) ---------- */
 
 .stop-grid {
