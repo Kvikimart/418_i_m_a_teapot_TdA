@@ -1,5 +1,5 @@
 from flask import Blueprint, jsonify, request
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, and_, select
 
 from .extensions import db
 from .models import Team, Stops
@@ -83,7 +83,7 @@ def search_stops():
         escaped_name = name.replace("/", "//").replace("%", "/%").replace("_", "/_")
         criteria.append(Stops.name.ilike(f"%{escaped_name}%", escape="/"))
     if properties:
-        property_filter = or_(
+        property_filter = and_(
             *(SEARCHABLE_PROPERTIES[property_name].is_(True) for property_name in properties)
         )
         criteria.append(property_filter)
