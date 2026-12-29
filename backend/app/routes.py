@@ -1,7 +1,10 @@
+import hashlib
+import hmac
 import re
+from functools import wraps
 from urllib.parse import urlsplit
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, current_app, jsonify, request
 from sqlalchemy import func, and_, select
 
 from .extensions import db
@@ -26,6 +29,27 @@ STOP_INPUT_FIELDS = {
 }
 DEFAULT_SEARCH_LIMIT = 24
 MAX_SEARCH_LIMIT = 100
+
+
+def require_admin_key(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        authorization = request.headers.get("Authorization", "")
+        scheme, separator, token = authorization.partition(" ")
+        token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+        expected_hash = current_app.config["ADMIN_API_KEY_SHA256"]
+
+        if (
+            not separator
+            or scheme.lower() != "bearer"
+            or not token
+            or not hmac.compare_digest(token_hash, expected_hash)
+        ):
+            return jsonify({"error": "Missing or invalid administrator API key"}), 401
+
+        return view(*args, **kwargs)
+
+    return wrapped
 
 
 def is_valid_image_url(value):
@@ -147,6 +171,7 @@ def search_stops():
 
 
 @stops_bp.post("/stops")
+@require_admin_key
 def create_stop():
     fields, error = parse_stop_input(request.get_json(silent=True))
     if error:
@@ -167,6 +192,7 @@ def get_stop(stop_id):
 
 
 @stops_bp.put("/stops/<stop_id>")
+@require_admin_key
 def update_stop(stop_id):
     fields, error = parse_stop_input(request.get_json(silent=True))
     if error:
@@ -183,6 +209,7 @@ def update_stop(stop_id):
 
 
 @stops_bp.delete("/stops/<stop_id>")
+@require_admin_key
 def delete_stop(stop_id):
     stop, error = stop_or_404(stop_id)
     if error:

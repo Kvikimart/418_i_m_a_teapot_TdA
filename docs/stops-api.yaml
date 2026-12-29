@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: Think different Transit API
-  version: 1.0.0
+  version: 1.2.0
   description: API for managing public transport stops in Think different Academy.
 
 servers:
@@ -34,6 +34,8 @@ paths:
         - Stops
       summary: Create a new stop
       operationId: createStop
+      security:
+        - AdminApiKey: []
       requestBody:
         required: true
         content:
@@ -49,6 +51,12 @@ paths:
                 $ref: "#/components/schemas/Stop"
         "400":
           description: Invalid input data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Missing or invalid administrator API key
           content:
             application/json:
               schema:
@@ -142,6 +150,8 @@ paths:
         - Stops
       summary: Update a stop
       operationId: updateStop
+      security:
+        - AdminApiKey: []
       requestBody:
         required: true
         content:
@@ -161,6 +171,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "401":
+          description: Missing or invalid administrator API key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "404":
           description: Stop not found
           content:
@@ -173,11 +189,19 @@ paths:
         - Stops
       summary: Delete a stop
       operationId: deleteStop
+      security:
+        - AdminApiKey: []
       responses:
         "204":
           description: Stop deleted successfully
         "400":
           description: Invalid stop ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Missing or invalid administrator API key
           content:
             application/json:
               schema:
@@ -190,6 +214,13 @@ paths:
                 $ref: "#/components/schemas/Error"
 
 components:
+  securitySchemes:
+    AdminApiKey:
+      type: http
+      scheme: bearer
+      bearerFormat: API Key
+      description: Administrator API key required for operations that modify data.
+
   parameters:
     StopId:
       name: id
