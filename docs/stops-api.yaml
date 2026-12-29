@@ -47,6 +47,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Stop"
+        "400":
+          description: Invalid input data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
 
   /stops/search:
     get:
@@ -118,6 +124,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Stop"
+        "400":
+          description: Invalid stop ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Stop not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
 
     put:
       tags:
@@ -137,6 +155,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Stop"
+        "400":
+          description: Invalid stop ID or input data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Stop not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
 
     delete:
       tags:
@@ -146,6 +176,18 @@ paths:
       responses:
         "204":
           description: Stop deleted successfully
+        "400":
+          description: Invalid stop ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Stop not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
 
 components:
   parameters:
@@ -156,11 +198,13 @@ components:
       description: Stop ID
       schema:
         type: integer
+        minimum: 1
       example: 12
 
   schemas:
     Stop:
       type: object
+      additionalProperties: false
       required:
         - id
         - name
@@ -176,12 +220,16 @@ components:
 
         name:
           type: string
+          minLength: 1
+          maxLength: 255
           example: Cejl
 
         image_url:
           type:
             - string
             - "null"
+          format: uri
+          maxLength: 255
           example: https://example.com/stops/cejl.jpg
 
         wheelchair_accessible:
@@ -198,6 +246,7 @@ components:
 
     StopInput:
       type: object
+      additionalProperties: false
       required:
         - name
         - wheelchair_accessible
@@ -206,12 +255,16 @@ components:
       properties:
         name:
           type: string
+          minLength: 1
+          maxLength: 255
           example: Cejl
 
         image_url:
           type:
             - string
             - "null"
+          format: uri
+          maxLength: 255
           example: https://example.com/stops/cejl.jpg
 
         wheelchair_accessible:
@@ -225,6 +278,16 @@ components:
         has_ticket_machine:
           type: boolean
           example: false
+
+    Error:
+      type: object
+      additionalProperties: false
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          example: Stop not found
 
     StopSearchResults:
       type: object

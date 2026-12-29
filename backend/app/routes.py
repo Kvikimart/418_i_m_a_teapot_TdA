@@ -1,3 +1,6 @@
+import re
+from urllib.parse import urlsplit
+
 from flask import Blueprint, jsonify, request
 from sqlalchemy import func, and_, select
 
@@ -16,14 +19,37 @@ SEARCHABLE_PROPERTIES = {
 }
 NAME_MAX_LENGTH = 255
 IMAGE_URL_MAX_LENGTH = 255
+STOP_INPUT_FIELDS = {
+    "name",
+    "image_url",
+    *REQUIRED_BOOL_FIELDS,
+}
 DEFAULT_SEARCH_LIMIT = 24
 MAX_SEARCH_LIMIT = 100
+
+
+def is_valid_image_url(value):
+    if re.search(r"\s|%(?![0-9A-Fa-f]{2})", value):
+        return False
+
+    try:
+        parsed_url = urlsplit(value)
+        hostname = parsed_url.hostname
+        parsed_url.port
+    except ValueError:
+        return False
+
+    return bool(parsed_url.scheme and parsed_url.netloc and hostname)
 
 
 def parse_stop_input(data):
     """Validate a StopInput body. Returns (fields, error)."""
     if not isinstance(data, dict):
         return None, "Body must be a JSON object"
+
+    unknown_fields = data.keys() - STOP_INPUT_FIELDS
+    if unknown_fields:
+        return None, f"Unsupported fields: {', '.join(sorted(unknown_fields))}"
 
     name = data.get("name")
     if not isinstance(name, str) or not name.strip():
@@ -42,12 +68,24 @@ def parse_stop_input(data):
         return None, "'image_url' must be a string or null"
     if image_url is not None and len(image_url) > IMAGE_URL_MAX_LENGTH:
         return None, f"'image_url' must be at most {IMAGE_URL_MAX_LENGTH} characters"
-    fields["image_url"] = image_url or None
+    if image_url is not None and not is_valid_image_url(image_url):
+        return None, "'image_url' must be a valid URL"
+    fields["image_url"] = image_url
 
     return fields, None
 
 
 def stop_or_404(stop_id):
+    if not re.fullmatch(r"[0-9]+", stop_id):
+        return None, (jsonify({"error": "Stop ID must be a positive integer"}), 400)
+
+    try:
+        stop_id = int(stop_id)
+    except ValueError:
+        return None, (jsonify({"error": "Stop ID must be a positive integer"}), 400)
+    if stop_id < 1:
+        return None, (jsonify({"error": "Stop ID must be a positive integer"}), 400)
+
     stop = db.session.get(Stops, stop_id)
     if stop is None:
         return None, (jsonify({"error": "Stop not found"}), 404)
@@ -120,7 +158,7 @@ def create_stop():
     return jsonify(stop.to_dict()), 201
 
 
-@stops_bp.get("/stops/<int:stop_id>")
+@stops_bp.get("/stops/<stop_id>")
 def get_stop(stop_id):
     stop, error = stop_or_404(stop_id)
     if error:
@@ -128,15 +166,15 @@ def get_stop(stop_id):
     return jsonify(stop.to_dict()), 200
 
 
-@stops_bp.put("/stops/<int:stop_id>")
+@stops_bp.put("/stops/<stop_id>")
 def update_stop(stop_id):
-    stop, error = stop_or_404(stop_id)
-    if error:
-        return error
-
     fields, error = parse_stop_input(request.get_json(silent=True))
     if error:
         return jsonify({"error": error}), 400
+
+    stop, error = stop_or_404(stop_id)
+    if error:
+        return error
 
     for key, value in fields.items():
         setattr(stop, key, value)
@@ -144,7 +182,7 @@ def update_stop(stop_id):
     return jsonify(stop.to_dict()), 200
 
 
-@stops_bp.delete("/stops/<int:stop_id>")
+@stops_bp.delete("/stops/<stop_id>")
 def delete_stop(stop_id):
     stop, error = stop_or_404(stop_id)
     if error:
