@@ -70,7 +70,7 @@ paths:
       operationId: searchStops
       description: >
         Name matches are case-insensitive partial matches. Repeated property
-        parameters are combined with OR; when both name and properties are
+        parameters are combined with AND; when both name and properties are
         provided, the name condition and property condition are combined with AND.
       parameters:
         - name: name
