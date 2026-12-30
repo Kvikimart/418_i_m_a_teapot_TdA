@@ -32,6 +32,16 @@ class Stops(db.Model):
         }
 
 
+class Line(db.Model):
+    __tablename__ = "lines"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    number: Mapped[str] = mapped_column(String(32), nullable=False)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    type: Mapped[str] = mapped_column(String(64), nullable=False)
+    color: Mapped[str] = mapped_column(String(32), nullable=False)
+
+
 class Team(db.Model):
     __tablename__: str = "team"
 
