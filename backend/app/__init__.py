@@ -6,7 +6,7 @@ from flask_cors import CORS
 from .config import Config
 from .extensions import db, migrate
 from .routes import health_bp, team_bp, stops_bp
-from .models import Team, Stops, Line
+from .models import Team, Stops, Line, Journey
 
 
 def create_app():

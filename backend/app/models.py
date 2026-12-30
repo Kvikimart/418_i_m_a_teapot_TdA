@@ -1,6 +1,6 @@
 from typing import Any
-from sqlalchemy import Boolean, Float, String
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import Boolean, Enum as SqlEnum, Float, ForeignKey, String
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .extensions import db
 
@@ -40,6 +40,26 @@ class Line(db.Model):
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     type: Mapped[str] = mapped_column(String(64), nullable=False)
     color: Mapped[str] = mapped_column(String(32), nullable=False)
+    journeys: Mapped[list["Journey"]] = relationship(back_populates="line")
+
+
+class Journey(db.Model):
+    __tablename__ = "journeys"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    line_id: Mapped[int] = mapped_column(ForeignKey("lines.id"), nullable=False)
+    direction: Mapped[str] = mapped_column(
+        SqlEnum(
+            "outbound",
+            "inbound",
+            name="journey_direction",
+            native_enum=False,
+            create_constraint=True,
+            validate_strings=True,
+        ),
+        nullable=False,
+    )
+    line: Mapped["Line"] = relationship(back_populates="journeys")
 
 
 class Team(db.Model):
