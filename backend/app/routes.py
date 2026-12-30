@@ -6,13 +6,15 @@ from urllib.parse import urlsplit
 
 from flask import Blueprint, current_app, jsonify, request
 from sqlalchemy import func, and_, select
+from sqlalchemy.orm import selectinload
 
 from .extensions import db
-from .models import Team, Stops
+from .models import Team, Stops, Line, Journey, JourneyStop
 
 health_bp = Blueprint("health", __name__)
 team_bp = Blueprint("team", __name__)
 stops_bp = Blueprint("stops", __name__)
+lines_bp = Blueprint("lines", __name__)
 
 REQUIRED_BOOL_FIELDS = ("wheelchair_accessible", "has_shelter", "has_ticket_machine")
 SEARCHABLE_PROPERTIES = {
@@ -116,10 +118,68 @@ def stop_or_404(stop_id):
     return stop, None
 
 
+def line_to_dict(line):
+    return {
+        "id": line.id,
+        "number": line.number,
+        "name": line.name,
+        "type": line.type,
+        "color": line.color,
+    }
+
+
+def journey_to_dict(journey):
+    return {
+        "id": journey.id,
+        "direction": journey.direction,
+        "stops": [
+            {"id": journey_stop.stop.id, "name": journey_stop.stop.name}
+            for journey_stop in journey.stops
+        ],
+    }
+
+
+def parse_line_input(data):
+    if not isinstance(data, dict):
+        return None, "Body must be a JSON object"
+
+    fields = {}
+    limits = {"number": 20, "name": 255, "type": 50}
+    for key, max_length in limits.items():
+        value = data.get(key)
+        if not isinstance(value, str):
+            return None, f"'{key}' is required and must be a string"
+        if len(value) > max_length:
+            return None, f"'{key}' must be at most {max_length} characters"
+        fields[key] = value
+
+    color = data.get("color")
+    if not isinstance(color, str) or not re.fullmatch(r"#[0-9A-Fa-f]{6}", color):
+        return None, "'color' must be a six-digit hexadecimal color"
+    fields["color"] = color
+    return fields, None
+
+
 @stops_bp.get("/stops")
 def get_stops():
     stops = db.session.execute(select(Stops).order_by(Stops.id)).scalars().all()
     return jsonify([stop.to_dict() for stop in stops]), 200
+
+
+@stops_bp.get("/stops/<int:stop_id>/lines")
+def get_stop_lines(stop_id):
+    if stop_id < 1 or db.session.get(Stops, stop_id) is None:
+        return jsonify({"error": "Stop not found"}), 404
+
+    lines = db.session.execute(
+        select(Line)
+        .join(Journey)
+        .join(JourneyStop)
+        .where(JourneyStop.stop_id == stop_id)
+        .distinct()
+        .order_by(Line.id)
+    ).scalars().all()
+    return jsonify([line_to_dict(line) for line in lines]), 200
 
 
 @stops_bp.get("/stops/search")
@@ -168,6 +228,79 @@ def search_stops():
             "offset": offset,
         }
     ), 200
+
+
+@lines_bp.get("/lines")
+def get_lines():
+    lines = db.session.execute(select(Line).order_by(Line.id)).scalars().all()
+    return jsonify([line_to_dict(line) for line in lines]), 200
+
+
+@lines_bp.post("/lines")
+@require_admin_key
+def create_line():
+    fields, error = parse_line_input(request.get_json(silent=True))
+    if error:
+        return jsonify({"error": error}), 400
+
+    line = Line(**fields)
+    db.session.add(line)
+    db.session.commit()
+    return jsonify(line_to_dict(line)), 201
+
+
+@lines_bp.get("/lines/<int:line_id>")
+def get_line(line_id):
+    line = db.session.execute(
+        select(Line)
+        .where(Line.id == line_id)
+        .options(
+            selectinload(Line.journeys)
+            .selectinload(Journey.stops)
+            .selectinload(JourneyStop.stop)
+        )
+    ).scalar_one_or_none()
+    if line is None:
+        return jsonify({"error": "Line not found"}), 404
+
+    result = line_to_dict(line)
+    result["routes"] = [
+        journey_to_dict(journey)
+        for journey in sorted(
+            line.journeys,
+            key=lambda journey: (journey.direction != "outbound", journey.id),
+        )
+    ]
+    return jsonify(result), 200
+
+
+@lines_bp.put("/lines/<int:line_id>")
+@require_admin_key
+def update_line(line_id):
+    fields, error = parse_line_input(request.get_json(silent=True))
+    if error:
+        return jsonify({"error": error}), 400
+
+    line = db.session.get(Line, line_id)
+    if line is None:
+        return jsonify({"error": "Line not found"}), 404
+
+    for key, value in fields.items():
+        setattr(line, key, value)
+    db.session.commit()
+    return jsonify(line_to_dict(line)), 200
+
+
+@lines_bp.delete("/lines/<int:line_id>")
+@require_admin_key
+def delete_line(line_id):
+    line = db.session.get(Line, line_id)
+    if line is None:
+        return jsonify({"error": "Line not found"}), 404
+
+    db.session.delete(line)
+    db.session.commit()
+    return "", 204
 
 
 @stops_bp.post("/stops")

@@ -1,0 +1,277 @@
+openapi: 3.1.0
+
+info:
+  title: TdA27 Lines API
+  version: 1.1.0
+  description: API for lines, their routes, and stops they serve.
+
+servers:
+  - url: /api/v1
+
+tags:
+  - name: Lines
+    description: Operations related to public transport lines
+
+paths:
+  /lines:
+    get:
+      tags:
+        - Lines
+      summary: List lines
+      operationId: getLines
+      responses:
+        "200":
+          description: List of lines
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Line"
+    post:
+      tags:
+        - Lines
+      summary: Create a line
+      operationId: createLine
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LineInput"
+      responses:
+        "201":
+          description: Line created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Line"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /lines/{id}:
+    parameters:
+      - $ref: "#/components/parameters/LineId"
+    get:
+      tags:
+        - Lines
+      summary: Get line detail
+      operationId: getLine
+      responses:
+        "200":
+          description: Line detail including routes and ordered stops
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LineDetail"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags:
+        - Lines
+      summary: Update a line
+      operationId: updateLine
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LineInput"
+      responses:
+        "200":
+          description: Line updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Line"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags:
+        - Lines
+      summary: Delete a line
+      operationId: deleteLine
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: Line deleted successfully
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /stops/{id}/lines:
+    parameters:
+      - $ref: "#/components/parameters/StopId"
+    get:
+      tags:
+        - Lines
+      summary: List lines serving a stop
+      operationId: getStopLines
+      responses:
+        "200":
+          description: Lines that serve the stop
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Line"
+        "404":
+          description: Stop not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+components:
+  parameters:
+    LineId:
+      name: id
+      in: path
+      required: true
+      description: Unique identifier of the line
+      schema:
+        type: integer
+        minimum: 1
+    StopId:
+      name: id
+      in: path
+      required: true
+      description: Unique identifier of the stop
+      schema:
+        type: integer
+        minimum: 1
+
+  schemas:
+    Line:
+      type: object
+      required:
+        - id
+        - number
+        - name
+        - type
+        - color
+      properties:
+        id:
+          type: integer
+        number:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 255
+        type:
+          type: string
+          maxLength: 50
+        color:
+          type: string
+          example: "#00AC4B"
+
+    LineInput:
+      type: object
+      required:
+        - number
+        - name
+        - type
+        - color
+      properties:
+        number:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 255
+        type:
+          type: string
+          maxLength: 50
+        color:
+          type: string
+          pattern: "^#[0-9A-Fa-f]{6}$"
+
+    LineDetail:
+      allOf:
+        - $ref: "#/components/schemas/Line"
+        - type: object
+          required:
+            - routes
+          properties:
+            routes:
+              type: array
+              items:
+                $ref: "#/components/schemas/Route"
+
+    Route:
+      type: object
+      required:
+        - id
+        - direction
+        - stops
+      properties:
+        id:
+          type: integer
+        direction:
+          type: string
+          enum:
+            - outbound
+            - inbound
+        stops:
+          type: array
+          items:
+            $ref: "#/components/schemas/RouteStop"
+
+    RouteStop:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+
+  responses:
+    BadRequest:
+      description: Invalid request data
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: The requested line does not exist
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unauthorized:
+      description: Missing or invalid administrator API key
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: API Key

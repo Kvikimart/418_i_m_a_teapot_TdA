@@ -5,8 +5,8 @@ from flask_cors import CORS
 
 from .config import Config
 from .extensions import db, migrate
-from .routes import health_bp, team_bp, stops_bp
-from .models import Team, Stops, Line, Journey
+from .routes import health_bp, team_bp, stops_bp, lines_bp
+from .models import Team, Stops, Line, Journey, JourneyStop
 
 
 def create_app():
@@ -20,6 +20,7 @@ def create_app():
     app.register_blueprint(health_bp, url_prefix="/api/v1")
     app.register_blueprint(team_bp, url_prefix="/api/v1")
     app.register_blueprint(stops_bp, url_prefix="/api/v1")
+    app.register_blueprint(lines_bp, url_prefix="/api/v1")
 
     @app.errorhandler(HTTPException)
     def api_error(error: HTTPException):
