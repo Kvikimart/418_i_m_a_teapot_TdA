@@ -4,6 +4,7 @@ import { getHealth, getTeam } from "./api.js";
 const NAV = [
   { href: "/", label: "Home", page: "home" },
   { href: "/stops/", label: "Stops", page: "stops" },
+  { href: "/lines/", label: "Lines", page: "lines" },
 ];
 
 function renderHeader() {
