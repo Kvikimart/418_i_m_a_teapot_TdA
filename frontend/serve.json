@@ -1,6 +1,7 @@
 {
   "rewrites": [
     { "source": "/stops/:id", "destination": "/stops/detail.html" },
+    { "source": "/lines/:id", "destination": "/lines/detail.html" },
     { "source": "/lines", "destination": "/lines/index.html" }
   ],
   "headers": [

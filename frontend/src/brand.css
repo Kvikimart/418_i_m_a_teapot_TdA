@@ -497,52 +497,68 @@ h3 {
 
 /* ---------- Transit lines (/lines) ---------- */
 
-.lines-list {
+.line-grid {
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: var(--s-4);
   list-style: none;
 }
 
-.line-card {
+.line-tile {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 120px;
+  padding: var(--s-4);
   border: 1px solid var(--line);
   border-left: 8px solid var(--line-color);
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow);
-  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.2s, box-shadow 0.2s;
 }
 
-.line-card__header {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-  padding: var(--s-4);
+.line-tile:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+}
+
+.line-tile:focus-visible {
+  outline-offset: 4px;
+  border-radius: var(--radius);
 }
 
 .line-card__number {
-  min-width: 56px;
+  min-width: 76px;
   min-height: 48px;
   display: grid;
   place-items: center;
+  padding: 0 var(--s-2);
   border: 3px solid var(--line-color);
   border-radius: var(--radius-sm);
-  font-size: 1.5rem;
+  font-size: 1.125rem;
   font-weight: 800;
   line-height: 1;
+  white-space: nowrap;
 }
 
-.line-card__identity {
+.line-tile__identity {
   flex: 1;
   min-width: 0;
+  display: grid;
+  gap: var(--s-1);
 }
 
-.line-card__identity h2 {
+.line-tile__name {
   font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.15;
 }
 
-.line-card__type {
-  display: inline-block;
-  margin-top: var(--s-1);
+.line-tile__type {
+  width: fit-content;
   padding: 2px 10px;
   border-radius: var(--radius-pill);
   background: var(--surface-soft);
@@ -552,29 +568,90 @@ h3 {
   text-transform: capitalize;
 }
 
-.line-card__routes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s-4);
-  padding: 0 var(--s-4) var(--s-4);
+.line-tile__more {
+  color: var(--tda-blue);
+  font-size: 1.5rem;
+  font-weight: 700;
+  transition: transform 0.2s;
 }
 
-.line-route {
+.line-tile:hover .line-tile__more {
+  transform: translateX(4px);
+}
+
+.line-tile--skeleton {
+  display: grid;
+  align-content: center;
+  gap: var(--s-3);
+}
+
+.line-detail {
+  padding: var(--s-4);
+  border: 1px solid var(--line);
+  border-left: 8px solid var(--line-color);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.line-detail__header {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding-bottom: var(--s-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.line-detail__identity {
   min-width: 0;
+}
+
+.line-detail__route-content {
+  padding-top: var(--s-4);
+}
+
+.line-detail__route h2 {
+  margin-bottom: var(--s-1);
+  font-size: 1.5rem;
+}
+
+.line-detail__route .line-route__terminals {
+  margin-bottom: var(--s-3);
+}
+
+.line-directions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-bottom: var(--s-4);
+}
+
+.line-directions__button {
+  min-height: 44px;
+  padding: var(--s-2) var(--s-4);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.line-directions__button:hover {
+  border-color: var(--line-color);
+}
+
+.line-directions__button--active {
+  border-color: var(--line-color);
+  background: var(--surface-soft);
+  box-shadow: inset 0 -3px 0 var(--line-color);
+}
+
+.line-detail__route {
   padding: var(--s-3);
   border-radius: var(--radius-sm);
   background: var(--surface-soft);
-}
-
-.line-route h3 {
-  display: grid;
-  gap: var(--s-1);
-  margin-bottom: var(--s-3);
-  font-size: 1.125rem;
-}
-
-.line-route__direction {
-  text-transform: capitalize;
 }
 
 .line-route__terminals {
@@ -643,17 +720,6 @@ h3 {
 
 .line-route__empty {
   color: var(--text-muted);
-}
-
-.line-card--skeleton {
-  display: grid;
-  gap: var(--s-4);
-  min-height: 180px;
-  padding: var(--s-4);
-}
-
-.skeleton--route {
-  min-height: 92px;
 }
 
 /* Placeholder when a stop has no image: the brand crest on blue */
@@ -1137,9 +1203,6 @@ h3 {
     grid-template-columns: 1fr;
   }
 
-  .line-card__routes {
-    grid-template-columns: 1fr;
-  }
 }
 
 @media (max-width: 560px) {
@@ -1155,13 +1218,8 @@ h3 {
     padding: var(--s-2) 12px;
   }
 
-  .line-card__header {
-    flex-wrap: wrap;
+  .line-detail {
     padding: var(--s-3);
-  }
-
-  .line-card__routes {
-    padding: 0 var(--s-3) var(--s-3);
   }
 }
 

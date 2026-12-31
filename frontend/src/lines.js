@@ -1,68 +1,30 @@
-import { getLine, getLines } from "./api.js";
+import { getLines } from "./api.js";
 import { h, stateBox } from "./ui.js";
 
 const root = document.getElementById("lines");
 const countEl = document.getElementById("lines-count");
 const LINE_COLOR_PATTERN = /^#[0-9A-Fa-f]{6}$/;
 
-function stationList(stops, lineColor) {
-  return h(
-    "ol",
-    { class: "line-route__stops", style: `--line-color: ${lineColor}` },
-    stops.map((stop, index) =>
-      h(
-        "li",
-        { class: `line-route__stop${index === 0 || index === stops.length - 1 ? " line-route__stop--terminal" : ""}` },
-        h("span", { class: "line-route__station", "aria-hidden": "true" }),
-        h("a", { href: `/stops/${stop.id}` }, stop.name),
-      ),
-    ),
-  );
-}
-
-function routeSection(route, lineColor) {
-  const isOutbound = route.direction === "outbound";
-  return h(
-    "section",
-    { class: "line-route", "aria-label": isOutbound ? "Outbound route" : "Inbound route" },
-    h(
-      "h3",
-      {},
-      h("span", { class: "line-route__direction" }, isOutbound ? "Outbound" : "Inbound"),
-      h(
-        "span",
-        { class: "line-route__terminals" },
-        route.stops.length
-          ? `${route.stops[0].name} → ${route.stops[route.stops.length - 1].name}`
-          : "Route not available",
-      ),
-    ),
-    route.stops.length
-      ? stationList(route.stops, lineColor)
-      : h("p", { class: "line-route__empty" }, "No stops are listed for this direction yet."),
-  );
-}
-
-function lineCard(line) {
+function lineTile(line) {
   const color = LINE_COLOR_PATTERN.test(line.color) ? line.color : "#0070bb";
   return h(
     "li",
-    { class: "line-card", style: `--line-color: ${color}` },
+    {},
     h(
-      "header",
-      { class: "line-card__header" },
-      h("span", { class: "line-card__number" }, `Line ${line.number}`),
+      "a",
+      {
+        class: "line-tile",
+        href: `/lines/${line.id}`,
+        style: `--line-color: ${color}`,
+      },
+      h("span", { class: "line-tile__number" }, `Line ${line.number}`),
       h(
-        "div",
-        { class: "line-card__identity" },
-        h("h2", {}, line.name),
-        h("span", { class: "line-card__type" }, line.type),
+        "span",
+        { class: "line-tile__identity" },
+        h("span", { class: "line-tile__name" }, line.name),
+        h("span", { class: "line-tile__type" }, line.type),
       ),
-    ),
-    h(
-      "div",
-      { class: "line-card__routes" },
-      line.routes.map((route) => routeSection(route, color)),
+      h("span", { class: "line-tile__more", "aria-hidden": "true" }, "→"),
     ),
   );
 }
@@ -86,13 +48,17 @@ async function loadLines() {
   root.replaceChildren(
     h(
       "ul",
-      { class: "lines-list", "aria-hidden": "true" },
+      { class: "line-grid", "aria-hidden": "true" },
       Array.from({ length: 3 }, () =>
         h(
           "li",
-          { class: "line-card line-card--skeleton" },
-          h("div", { class: "skeleton skeleton--line" }),
-          h("div", { class: "skeleton skeleton--route" }),
+          {},
+          h(
+            "div",
+            { class: "line-tile line-tile--skeleton" },
+            h("div", { class: "skeleton skeleton--line" }),
+            h("div", { class: "skeleton skeleton--chips" }),
+          ),
         ),
       ),
     ),
@@ -100,9 +66,8 @@ async function loadLines() {
 
   try {
     const lines = await getLines();
-    const details = await Promise.all(lines.map((line) => getLine(line.id)));
-    countEl.textContent = `${details.length} ${details.length === 1 ? "line" : "lines"} in the network`;
-    if (details.length === 0) {
+    countEl.textContent = `${lines.length} ${lines.length === 1 ? "line" : "lines"} in the network`;
+    if (lines.length === 0) {
       root.replaceChildren(
         stateBox({
           title: "No lines yet",
@@ -112,9 +77,7 @@ async function loadLines() {
       return;
     }
 
-    root.replaceChildren(
-      h("ul", { class: "lines-list" }, details.map((line) => lineCard(line))),
-    );
+    root.replaceChildren(h("ul", { class: "line-grid" }, lines.map(lineTile)));
   } catch (error) {
     console.error("Loading lines failed:", error);
     showError();
