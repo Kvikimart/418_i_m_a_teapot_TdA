@@ -4,21 +4,21 @@
       "id": 1,
       "number": "A",
       "name": "Green Line",
-      "type": "metro",
+      "type": "bus",
       "color": "#00AC4B"
     },
     {
       "id": 2,
       "number": "B",
       "name": "Yellow Line",
-      "type": "metro",
+      "type": "bus",
       "color": "#FFC401"
     },
     {
       "id": 3,
       "number": "C",
       "name": "Red Line",
-      "type": "metro",
+      "type": "bus",
       "color": "#E91321"
     }
   ],

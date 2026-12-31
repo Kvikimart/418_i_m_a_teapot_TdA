@@ -51,7 +51,7 @@ function lineCard(line) {
     h(
       "header",
       { class: "line-card__header" },
-      h("span", { class: "line-card__number" }, line.number),
+      h("span", { class: "line-card__number" }, `Line ${line.number}`),
       h(
         "div",
         { class: "line-card__identity" },
