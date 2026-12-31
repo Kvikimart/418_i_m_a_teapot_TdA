@@ -58,12 +58,6 @@ function lineCard(line) {
         h("h2", {}, line.name),
         h("span", { class: "line-card__type" }, line.type),
       ),
-      h(
-        "span",
-        { class: "line-card__color" },
-        h("span", { class: "line-card__swatch", "aria-hidden": "true" }),
-        line.color,
-      ),
     ),
     h(
       "div",
