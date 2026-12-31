@@ -70,6 +70,7 @@ function renderLine(line) {
     );
   } else {
     let activeRoute = routes[0];
+    const activeRoutePanel = h("div", {}, routePanel(activeRoute, color));
     const directionButtons = h(
       "div",
       { class: "line-directions", role: "group", "aria-label": "Choose a direction" },
@@ -87,16 +88,16 @@ function renderLine(line) {
         button.addEventListener("click", () => {
           activeRoute = route;
           for (const directionButton of directionButtons.children) {
-            const isActive = directionButton.textContent === label;
+            const isActive = directionButton === button;
             directionButton.classList.toggle("line-directions__button--active", isActive);
             directionButton.setAttribute("aria-pressed", String(isActive));
           }
-          routeContent.replaceChildren(routePanel(activeRoute, color));
+          activeRoutePanel.replaceChildren(routePanel(activeRoute, color));
         });
         return button;
       }),
     );
-    routeContent.append(directionButtons, routePanel(activeRoute, color));
+    routeContent.append(directionButtons, activeRoutePanel);
   }
 
   root.replaceChildren(
