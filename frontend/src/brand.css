@@ -443,12 +443,15 @@ h3 {
   box-shadow: var(--shadow-hover);
 }
 
-.stop-card:focus-visible {
+.stop-card__media:focus-visible,
+.stop-card__name:focus-visible,
+.stop-card__more:focus-visible {
   outline-offset: 4px;
   border-radius: var(--radius);
 }
 
 .stop-card__media {
+  display: block;
   aspect-ratio: 3 / 2;
   background: var(--tda-blue);
   overflow: hidden;
@@ -484,6 +487,15 @@ h3 {
   font-size: 1.375rem;
 }
 
+.stop-card__name {
+  color: inherit;
+  text-decoration: none;
+}
+
+.stop-card__name:hover h2 {
+  color: var(--tda-blue);
+}
+
 .stop-card__more {
   font-weight: 700;
   color: var(--tda-blue);
@@ -493,6 +505,62 @@ h3 {
 
 .stop-card:hover .stop-card__more {
   transform: translateX(4px);
+}
+
+.stop-lines {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.stop-lines__label {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.stop-lines__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  min-height: 34px;
+  align-items: flex-start;
+  list-style: none;
+}
+
+.stop-lines__status {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.stop-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 3px 10px;
+  border: 2px solid var(--line-color);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.stop-line:hover {
+  background: var(--surface-soft);
+  box-shadow: 0 0 0 2px var(--line-color);
+}
+
+.stop-line__swatch {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 50%;
+  background: var(--line-color);
 }
 
 /* ---------- Transit lines (/lines) ---------- */

@@ -1,4 +1,4 @@
-import { searchStops } from "./api.js";
+import { getStopLines, searchStops } from "./api.js";
 import { AMENITIES, icons } from "./icons.js";
 import { h, stateBox, stopImage } from "./ui.js";
 
@@ -10,6 +10,7 @@ const propertyInputs = [...searchForm.querySelectorAll('input[name="property"]')
 const clearButton = document.getElementById("clear-stop-search");
 const PAGE_SIZE = 24;
 const SEARCH_DELAY = 250;
+const LINE_COLOR_PATTERN = /^#[0-9A-Fa-f]{6}$/;
 
 let debounceTimer;
 let requestController;
@@ -31,27 +32,83 @@ function amenityChips(stop) {
   );
 }
 
-function stopCard(stop, index) {
+function stopCard(stop, index, signal) {
+  const stopUrl = `/stops/${stop.id}`;
+  const linesList = h(
+    "ul",
+    { class: "stop-lines__list", "aria-label": `Lines serving ${stop.name}` },
+    h("li", { class: "stop-lines__status" }, "Loading lines…"),
+  );
+  loadStopLines(stop, linesList, signal);
+
   return h(
     "li",
     {},
     h(
-      "a",
-      { class: "stop-card", href: `/stops/${stop.id}` },
-      h("div", { class: "stop-card__media" }, stopImage(stop, { eager: index < 6 })),
+      "article",
+      { class: "stop-card" },
+      h(
+        "a",
+        { class: "stop-card__media", href: stopUrl, "aria-label": `View ${stop.name} stop details` },
+        stopImage(stop, { eager: index < 6 }),
+      ),
       h(
         "div",
         { class: "stop-card__body" },
         h(
           "div",
           { class: "stop-card__title" },
-          h("h2", {}, stop.name),
-          h("span", { class: "stop-card__more", "aria-hidden": "true" }, "→"),
+          h("a", { class: "stop-card__name", href: stopUrl }, h("h2", {}, stop.name)),
+          h("a", { class: "stop-card__more", href: stopUrl, "aria-label": `View ${stop.name} stop details` }, "→"),
+        ),
+        h(
+          "div",
+          { class: "stop-lines" },
+          h("span", { class: "stop-lines__label" }, "Lines"),
+          linesList,
         ),
         amenityChips(stop),
       ),
     ),
   );
+}
+
+async function loadStopLines(stop, list, signal) {
+  try {
+    const lines = await getStopLines(stop.id, { signal });
+    if (signal.aborted) return;
+    if (lines.length === 0) {
+      list.replaceChildren(h("li", { class: "stop-lines__status" }, "No lines"));
+      return;
+    }
+
+    list.replaceChildren(
+      ...lines.map((line) => {
+        const color = LINE_COLOR_PATTERN.test(line.color) ? line.color : "#0070bb";
+        return h(
+          "li",
+          {},
+          h(
+            "a",
+            {
+              class: "stop-line",
+              href: `/lines/${line.id}`,
+              style: `--line-color: ${color}`,
+              "aria-label": `Line ${line.number}: ${line.name}`,
+            },
+            h("span", { class: "stop-line__swatch", "aria-hidden": "true" }),
+            h("span", {}, line.number),
+          ),
+        );
+      }),
+    );
+  } catch (error) {
+    if (signal.aborted) return;
+    console.error(`Loading lines for stop ${stop.id} failed:`, error);
+    list.replaceChildren(
+      h("li", { class: "stop-lines__status" }, "Lines unavailable"),
+    );
+  }
 }
 
 function skeleton(count = 6) {
@@ -179,7 +236,11 @@ async function loadStops({ append = false } = {}) {
       if (oldError) oldError.remove();
     }
 
-    list.append(...result.items.map((stop, index) => stopCard(stop, visibleCount + index)));
+    list.append(
+      ...result.items.map((stop, index) =>
+        stopCard(stop, visibleCount + index, controller.signal),
+      ),
+    );
     visibleCount += result.items.length;
     updateCount();
     if (visibleCount < totalCount) addLoadMoreButton();

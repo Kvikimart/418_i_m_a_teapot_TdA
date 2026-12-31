@@ -22,8 +22,8 @@ export const getStops = () => request("/stops");
 export const getStop = (id) => request(`/stops/${encodeURIComponent(id)}`);
 export const getLines = () => request("/lines");
 export const getLine = (id) => request(`/lines/${encodeURIComponent(id)}`);
-export const getStopLines = (id) =>
-  request(`/stops/${encodeURIComponent(id)}/lines`);
+export const getStopLines = (id, options = {}) =>
+  request(`/stops/${encodeURIComponent(id)}/lines`, options);
 export const searchStops = (
   { name = "", properties = [], limit = 24, offset = 0 },
   options = {},
