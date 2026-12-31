@@ -889,6 +889,11 @@ h3 {
   align-items: start;
 }
 
+.detail__panels {
+  display: grid;
+  gap: var(--s-4);
+}
+
 .detail__media {
   border-radius: var(--radius);
   overflow: hidden;

@@ -1,9 +1,10 @@
-import { getStop } from "./api.js";
+import { getStop, getStopLines } from "./api.js";
 import { AMENITIES } from "./icons.js";
 import { h, stateBox, stopImage } from "./ui.js";
 
 const root = document.getElementById("stop");
 const titleEl = document.getElementById("stop-name");
+const LINE_COLOR_PATTERN = /^#[0-9A-Fa-f]{6}$/;
 
 // Served for /stops/:id (see serve.json rewrites) — take the id from the URL.
 const id = window.location.pathname.replace(/\/+$/, "").split("/").pop();
@@ -22,6 +23,50 @@ function amenityList(stop) {
       ),
     ),
   );
+}
+
+function stopLinesList(stop) {
+  const list = h(
+    "ul",
+    { class: "stop-lines__list", "aria-label": `Lines serving ${stop.name}`, "aria-live": "polite" },
+    h("li", { class: "stop-lines__status" }, "Loading lines…"),
+  );
+  loadStopLines(stop, list);
+  return list;
+}
+
+async function loadStopLines(stop, list) {
+  try {
+    const lines = await getStopLines(stop.id);
+    if (lines.length === 0) {
+      list.replaceChildren(h("li", { class: "stop-lines__status" }, "No lines"));
+      return;
+    }
+
+    list.replaceChildren(
+      ...lines.map((line) => {
+        const color = LINE_COLOR_PATTERN.test(line.color) ? line.color : "#0070bb";
+        return h(
+          "li",
+          {},
+          h(
+            "a",
+            {
+              class: "stop-line",
+              href: `/lines/${line.id}`,
+              style: `--line-color: ${color}`,
+              "aria-label": `Line ${line.number}: ${line.name}`,
+            },
+            h("span", { class: "stop-line__swatch", "aria-hidden": "true" }),
+            h("span", {}, line.number),
+          ),
+        );
+      }),
+    );
+  } catch (error) {
+    console.error(`Loading lines for stop ${stop.id} failed:`, error);
+    list.replaceChildren(h("li", { class: "stop-lines__status" }, "Lines unavailable"));
+  }
 }
 
 function notFound() {
@@ -48,7 +93,12 @@ async function loadStop() {
         "div",
         { class: "detail" },
         h("div", { class: "detail__media" }, stopImage(stop, { eager: true })),
-        h("section", { class: "panel" }, h("h2", {}, "Amenities"), amenityList(stop)),
+        h(
+          "div",
+          { class: "detail__panels" },
+          h("section", { class: "panel" }, h("h2", {}, "Amenities"), amenityList(stop)),
+          h("section", { class: "panel" }, h("h2", {}, "Lines"), stopLinesList(stop)),
+        ),
       ),
     );
   } catch (error) {
